@@ -1,0 +1,80 @@
+2026-04-01 12:51:12.104 +05:30 [INF] User profile is available. Using 'C:\Users\sajaymah\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-04-01 12:51:12.254 +05:30 [INF] Now listening on: http://localhost:5105
+2026-04-01 12:51:12.258 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-04-01 12:51:12.259 +05:30 [INF] Hosting environment: Development
+2026-04-01 12:51:12.259 +05:30 [INF] Content root path: C:\Users\sajaymah\Downloads\RailRes\UserService
+2026-04-01 12:51:50.453 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5105/api/auth/login - application/json 57
+2026-04-01 12:51:50.538 +05:30 [INF] Executing endpoint 'AuthController.Login (UserService)'
+2026-04-01 12:51:50.560 +05:30 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(Microsoft.AspNetCore.Identity.Data.LoginRequest) on controller AuthController (UserService).
+2026-04-01 12:51:50.712 +05:30 [INF] Login attempt for email: sam@test.com
+2026-04-01 12:51:51.743 +05:30 [INF] Executed DbCommand (42ms) [Parameters=[@req_Email='?' (Size = 4000), @req_Password='?' (Size = 4000)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[Email], [u].[Name], [u].[PasswordHash], [u].[Role]
+FROM [Userss] AS [u]
+WHERE [u].[Email] = @req_Email AND [u].[PasswordHash] = @req_Password
+2026-04-01 12:51:51.835 +05:30 [INF] User logged in successfully: sam@test.com
+2026-04-01 12:51:51.842 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-04-01 12:51:51.855 +05:30 [INF] Executed action AuthController.Login (UserService) in 1290.2748ms
+2026-04-01 12:51:51.860 +05:30 [INF] Executed endpoint 'AuthController.Login (UserService)'
+2026-04-01 12:51:51.872 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5105/api/auth/login - 200 null application/json; charset=utf-8 1428.7088ms
+2026-04-01 14:22:32.341 +05:30 [INF] Application is shutting down...
+2026-04-01 14:33:31.035 +05:30 [INF] User profile is available. Using 'C:\Users\sajaymah\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-04-01 14:33:31.181 +05:30 [INF] Now listening on: http://localhost:5105
+2026-04-01 14:33:31.184 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-04-01 14:33:31.185 +05:30 [INF] Hosting environment: Development
+2026-04-01 14:33:31.186 +05:30 [INF] Content root path: C:\Users\sajaymah\Downloads\RailRes\UserService
+2026-04-01 15:08:25.601 +05:30 [INF] Application is shutting down...
+2026-04-01 15:12:09.763 +05:30 [INF] User profile is available. Using 'C:\Users\sajaymah\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-04-01 15:12:09.933 +05:30 [INF] Now listening on: http://localhost:5105
+2026-04-01 15:12:09.940 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-04-01 15:12:09.941 +05:30 [INF] Hosting environment: Development
+2026-04-01 15:12:09.942 +05:30 [INF] Content root path: C:\Users\sajaymah\Downloads\RailRes\UserService
+2026-04-01 15:13:04.745 +05:30 [INF] Application is shutting down...
+2026-04-01 15:13:24.799 +05:30 [INF] User profile is available. Using 'C:\Users\sajaymah\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-04-01 15:13:24.969 +05:30 [INF] Now listening on: http://localhost:5105
+2026-04-01 15:13:24.973 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-04-01 15:13:24.974 +05:30 [INF] Hosting environment: Development
+2026-04-01 15:13:24.975 +05:30 [INF] Content root path: C:\Users\sajaymah\Downloads\RailRes\UserService
+2026-04-01 15:21:22.083 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5105/api/auth/login - application/json 54
+2026-04-01 15:21:22.218 +05:30 [INF] Executing endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:21:22.261 +05:30 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(Microsoft.AspNetCore.Identity.Data.LoginRequest) on controller AuthController (UserService).
+2026-04-01 15:21:22.553 +05:30 [INF] Login attempt for email: uga@test.com
+2026-04-01 15:21:24.188 +05:30 [INF] Executed DbCommand (66ms) [Parameters=[@req_Email='?' (Size = 4000), @req_Password='?' (Size = 4000)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[Email], [u].[Name], [u].[PasswordHash], [u].[Role]
+FROM [Userss] AS [u]
+WHERE [u].[Email] = @req_Email AND [u].[PasswordHash] = @req_Password
+2026-04-01 15:21:24.327 +05:30 [INF] User logged in successfully: uga@test.com
+2026-04-01 15:21:24.335 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-04-01 15:21:24.354 +05:30 [INF] Executed action AuthController.Login (UserService) in 2084.8422ms
+2026-04-01 15:21:24.357 +05:30 [INF] Executed endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:21:24.372 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5105/api/auth/login - 200 null application/json; charset=utf-8 2291.0681ms
+2026-04-01 15:21:29.364 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5105/api/auth/login - application/json 57
+2026-04-01 15:21:29.371 +05:30 [INF] Executing endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:21:29.373 +05:30 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(Microsoft.AspNetCore.Identity.Data.LoginRequest) on controller AuthController (UserService).
+2026-04-01 15:21:29.382 +05:30 [INF] Login attempt for email: sam@test.com
+2026-04-01 15:21:29.436 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[@req_Email='?' (Size = 4000), @req_Password='?' (Size = 4000)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[Email], [u].[Name], [u].[PasswordHash], [u].[Role]
+FROM [Userss] AS [u]
+WHERE [u].[Email] = @req_Email AND [u].[PasswordHash] = @req_Password
+2026-04-01 15:21:29.442 +05:30 [INF] User logged in successfully: sam@test.com
+2026-04-01 15:21:29.444 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-04-01 15:21:29.446 +05:30 [INF] Executed action AuthController.Login (UserService) in 70.7795ms
+2026-04-01 15:21:29.447 +05:30 [INF] Executed endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:21:29.449 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5105/api/auth/login - 200 null application/json; charset=utf-8 84.4177ms
+2026-04-01 15:22:33.694 +05:30 [INF] Request starting HTTP/1.1 POST http://localhost:5105/api/auth/login - application/json 54
+2026-04-01 15:22:33.702 +05:30 [INF] Executing endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:22:33.705 +05:30 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(Microsoft.AspNetCore.Identity.Data.LoginRequest) on controller AuthController (UserService).
+2026-04-01 15:22:33.713 +05:30 [INF] Login attempt for email: uga@test.com
+2026-04-01 15:22:33.839 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[@req_Email='?' (Size = 4000), @req_Password='?' (Size = 4000)], CommandType='"Text"', CommandTimeout='30']
+SELECT TOP(1) [u].[Id], [u].[Email], [u].[Name], [u].[PasswordHash], [u].[Role]
+FROM [Userss] AS [u]
+WHERE [u].[Email] = @req_Email AND [u].[PasswordHash] = @req_Password
+2026-04-01 15:22:33.843 +05:30 [INF] User logged in successfully: uga@test.com
+2026-04-01 15:22:33.844 +05:30 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-04-01 15:22:33.845 +05:30 [INF] Executed action AuthController.Login (UserService) in 137.8503ms
+2026-04-01 15:22:33.847 +05:30 [INF] Executed endpoint 'AuthController.Login (UserService)'
+2026-04-01 15:22:33.848 +05:30 [INF] Request finished HTTP/1.1 POST http://localhost:5105/api/auth/login - 200 null application/json; charset=utf-8 154.4077ms
+2026-04-01 15:44:28.402 +05:30 [INF] User profile is available. Using 'C:\Users\sajaymah\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-04-01 15:44:28.610 +05:30 [INF] Now listening on: http://localhost:5105
+2026-04-01 15:44:28.614 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-04-01 15:44:28.616 +05:30 [INF] Hosting environment: Development
+2026-04-01 15:44:28.617 +05:30 [INF] Content root path: C:\Users\sajaymah\Downloads\RailRes\UserService

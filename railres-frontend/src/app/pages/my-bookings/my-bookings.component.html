@@ -1,0 +1,83 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>My Bookings</h2>
+    <p>View and manage your train reservations</p>
+  </div>
+
+  <div class="alert success" *ngIf="cancelMsg">
+    <span class="material-symbols-rounded">check_circle</span>
+    {{ cancelMsg }}
+  </div>
+  
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    Loading bookings...
+  </div>
+
+  <div *ngIf="!loading && reservations.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <span class="material-symbols-rounded">confirmation_number</span>
+    </div>
+    <p>No bookings found</p>
+    <p style="font-size: 1rem; opacity: .8;">Start your journey by booking a train ticket</p>
+    <a routerLink="/" class="btn-primary" style="margin-top: 20px;">
+      <span class="material-symbols-rounded">search</span>
+      Search Trains
+    </a>
+  </div>
+
+  <div class="booking-list" *ngIf="!loading && reservations.length > 0">
+    <div class="booking-card" *ngFor="let r of reservations">
+      <div class="booking-card-header" (click)="toggle(r.reservationId)">
+        <div class="booking-main">
+          <span class="material-symbols-rounded" style="font-size: 24px; color: var(--primary);">confirmation_number</span>
+          <span class="pnr">{{ r.pnr }}</span>
+          <span class="badge" [ngClass]="statusClass(r.status)">{{ r.status }}</span>
+        </div>
+        <div class="booking-meta">
+          <span>
+            <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">calendar_today</span>
+            {{ r.travelDate | date:'mediumDate' }}
+          </span>
+          <span>
+            <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">currency_rupee</span>
+            ₹{{ r.totalAmount }}
+          </span>
+          <span style="color: var(--primary);">{{ expanded === r.reservationId ? '▲' : '▼' }}</span>
+        </div>
+      </div>
+
+      <div class="booking-details" *ngIf="expanded === r.reservationId">
+        <table class="passenger-table">
+          <thead>
+            <tr><th>Name</th><th>Age</th><th>Gender</th><th>Coach</th><th>Seat</th><th>Berth</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of r.passengers">
+              <td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td>
+              <td>{{ p.coachType }}</td><td>{{ p.seatNumber }}</td><td>{{ p.berth || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="payment-info" *ngIf="r.payment" style="margin-top: 20px;">
+          <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">payment</span>
+          Payment: <strong>{{ r.payment.status }}</strong> · ₹{{ r.payment.amount }} · {{ r.payment.paymentDate | date:'short' }}
+        </div>
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <button class="btn-danger" (click)="cancel(r.pnr)" *ngIf="canCancel(r)" style="display: inline-flex; align-items: center; gap: 8px;">
+            <span class="material-symbols-rounded">cancel</span>
+            Cancel Ticket
+          </button>
+          <div *ngIf="isJourneyCompleted(r.travelDate) && r.status === 'Confirmed'" 
+               style="padding: 12px 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1)); 
+                      color: #059669; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+            <span class="material-symbols-rounded" style="font-size: 20px;">check_circle</span>
+            Journey Completed
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+{
+  "/auth": {
+    "target": "http://localhost:5015",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/train": {
+    "target": "http://localhost:5015",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/reservation": {
+    "target": "http://localhost:5015",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/payment": {
+    "target": "http://localhost:5015",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

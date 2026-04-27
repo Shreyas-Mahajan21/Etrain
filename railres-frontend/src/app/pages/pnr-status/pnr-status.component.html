@@ -1,0 +1,59 @@
+<div class="page-container narrow">
+  <div class="page-header">
+    <h2>PNR Status</h2>
+    <p>Check your booking status</p>
+  </div>
+
+  <div class="pnr-search-card">
+    <div class="pnr-input-row">
+      <input type="text" [(ngModel)]="pnr" placeholder="Enter 8-char PNR (e.g. AB12CD34)"
+        maxlength="8" style="text-transform:uppercase" (keyup.enter)="check()" />
+      <button class="btn-primary" (click)="check()" [disabled]="loading || !pnr.trim()">
+        <span class="material-symbols-rounded" *ngIf="!loading">search</span>
+        <span class="material-symbols-rounded spinning" *ngIf="loading">progress_activity</span>
+        {{ loading ? 'Checking...' : 'Check Status' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="alert error" *ngIf="error">
+    <span class="material-symbols-rounded">error</span>
+    {{ error }}
+  </div>
+
+  <div class="result-card" *ngIf="result">
+    <div class="result-header">
+      <div>
+        <span class="pnr">{{ result.pnr }}</span>
+        <span class="badge" [ngClass]="statusClass(result.status)">{{ result.status }}</span>
+      </div>
+      <div class="result-meta">
+        <span>
+          <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">calendar_today</span>
+          {{ result.travelDate | date:'mediumDate' }}
+        </span>
+        <span>
+          <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">currency_rupee</span>
+          {{ result.totalAmount }}
+        </span>
+      </div>
+    </div>
+
+    <table class="passenger-table">
+      <thead>
+        <tr><th>Name</th><th>Age</th><th>Gender</th><th>Coach</th><th>Seat</th><th>Berth</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of result.passengers">
+          <td>{{ p.name }}</td><td>{{ p.age }}</td><td>{{ p.gender }}</td>
+          <td>{{ p.coachType }}</td><td>{{ p.seatNumber }}</td><td>{{ p.berth || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="payment-info" *ngIf="result.payment">
+      <span class="material-symbols-rounded" style="font-size: 18px; vertical-align: middle;">payment</span>
+      Payment: <strong>{{ result.payment.status }}</strong> · ₹{{ result.payment.amount }}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+{
+ "AuthenticationOptions": {
+  "AuthenticationProviderKey": "Bearer",
+  "AllowedScopes": []
+ },
+  "Routes": [
+
+    {
+      "DownstreamPathTemplate": "/api/auth/{everything}",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5105 }
+      ],
+      "UpstreamPathTemplate": "/auth/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ]
+    },
+
+    {
+      "DownstreamPathTemplate": "/api/train/{everything}",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5268 }
+      ],
+      "UpstreamPathTemplate": "/train/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ]
+    },
+
+    {
+      "DownstreamPathTemplate": "/api/reservation/{everything}",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5040 }
+      ],
+      "UpstreamPathTemplate": "/reservation/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ]
+    },
+
+    {
+      "DownstreamPathTemplate": "/api/payment/{everything}",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5029 }
+      ],
+      "UpstreamPathTemplate": "/payment/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ]
+    }
+
+  ],
+
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:5015"
+  }
+}

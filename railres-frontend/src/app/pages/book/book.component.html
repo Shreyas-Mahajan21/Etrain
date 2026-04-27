@@ -1,0 +1,135 @@
+<div class="page-container">
+  <!-- Success State -->
+  <div *ngIf="paid" class="success-card">
+    <div class="success-icon">
+      <span class="material-symbols-rounded" style="font-size: 80px; color: var(--success);">check_circle</span>
+    </div>
+    <h2>Booking Confirmed!</h2>
+    <p>PNR: <strong>{{ booked?.pnr }}</strong></p>
+    <p>A ticket has been emailed to you.</p>
+    <div class="passenger-list">
+      <div class="passenger-row" *ngFor="let p of booked?.passengers">
+        <span>{{ p.name }}</span>
+        <span>{{ p.coachType }} · Seat {{ p.seatNumber }} · {{ p.berth || 'N/A' }}</span>
+      </div>
+    </div>
+    <button class="btn-primary" routerLink="/my-bookings">
+      <span class="material-symbols-rounded">confirmation_number</span>
+      View My Bookings
+    </button>
+  </div>
+
+  <!-- Payment State -->
+  <div *ngIf="booked && !paid" class="payment-card">
+    <h2>Complete Payment</h2>
+    <div class="amount-display">₹{{ booked.totalAmount }}</div>
+    <div class="passenger-list">
+      <div class="passenger-row" *ngFor="let p of booked.passengers">
+        <span>{{ p.name }} ({{ p.age }}, {{ p.gender }})</span>
+        <span>{{ p.coachType }} · Seat {{ p.seatNumber }}</span>
+      </div>
+    </div>
+    <div class="alert error" *ngIf="payError">
+      <span class="material-symbols-rounded">error</span>
+      {{ payError }}
+    </div>
+    <button class="btn-primary" (click)="pay()" [disabled]="paying">
+      <span class="material-symbols-rounded" *ngIf="!paying">payment</span>
+      <span class="material-symbols-rounded spinning" *ngIf="paying">progress_activity</span>
+      {{ paying ? 'Processing...' : 'Pay ₹' + booked.totalAmount }}
+    </button>
+    <button class="btn-secondary" (click)="confirmCancel()">Cancel</button>
+  </div>
+
+  <!-- Booking Form -->
+  <div *ngIf="!booked && !paid">
+    <div class="page-header">
+      <button class="btn-back" routerLink="/">
+        <span class="material-symbols-rounded" style="font-size: 20px; vertical-align: middle;">arrow_back</span>
+        Back
+      </button>
+      <h2>Book Ticket</h2>
+    </div>
+
+    <div class="train-summary-card">
+      <div class="train-summary-info">
+        <h3>{{ train.trainName }}</h3>
+        <span class="train-id">#{{ train.trainId }}</span>
+      </div>
+      <div class="train-route-mini">
+        <span>{{ fromStation }}</span>
+        <span class="arrow">→</span>
+        <span>{{ toStation }}</span>
+        <span class="date-badge">{{ date }}</span>
+      </div>
+    </div>
+
+    <form (ngSubmit)="submit()" #f="ngForm" class="booking-form">
+      <div class="form-section">
+        <h3>Journey Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required">From Station</label>
+            <select [(ngModel)]="fromStation" name="from" required (change)="loadFare()">
+              <option *ngFor="let s of stations" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">To Station</label>
+            <select [(ngModel)]="toStation" name="to" required (change)="loadFare()">
+              <option *ngFor="let s of stations" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">Coach Type</label>
+            <select [(ngModel)]="coachType" name="coachType" required (change)="loadFare()">
+              <option value="">Select Coach</option>
+              <option *ngFor="let c of availableCoachTypes" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="fare-display" *ngIf="fare !== null">
+          Estimated Fare: <strong>₹{{ fare }}</strong>
+        </div>
+        <div class="fare-display loading" *ngIf="fareLoading">Calculating fare...</div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Passengers</h3>
+          <button type="button" class="btn-add" (click)="addPassenger()" [disabled]="passengers.length >= 6">+ Add</button>
+        </div>
+        <div class="passenger-form" *ngFor="let p of passengers; let i = index">
+          <div class="passenger-num">{{ i + 1 }}</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="required">Name</label>
+              <input type="text" [(ngModel)]="p.name" [name]="'name'+i" required placeholder="Full name" />
+            </div>
+            <div class="form-group">
+              <label class="required">Age</label>
+              <input type="number" [(ngModel)]="p.age" [name]="'age'+i" required min="1" max="125" />
+            </div>
+            <div class="form-group">
+              <label class="required">Gender</label>
+              <select [(ngModel)]="p.gender" [name]="'gender'+i" required>
+                <option *ngFor="let g of genders" [value]="g">{{ g }}</option>
+              </select>
+            </div>
+            <button type="button" class="btn-remove" (click)="removePassenger(i)" *ngIf="passengers.length > 1">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert error" *ngIf="error">
+        <span class="material-symbols-rounded">error</span>
+        {{ error }}
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="booking || f.invalid">
+        <span class="material-symbols-rounded" *ngIf="!booking">confirmation_number</span>
+        <span class="material-symbols-rounded spinning" *ngIf="booking">progress_activity</span>
+        {{ booking ? 'Booking...' : 'Confirm Booking' }}
+      </button>
+    </form>
+  </div>
+</div>

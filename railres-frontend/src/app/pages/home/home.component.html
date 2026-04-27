@@ -1,0 +1,114 @@
+<div class="page-container">
+  <div class="hero">
+    <h2>Book Train Tickets<br>Anytime, Anywhere</h2>
+    <p>Fast, secure, and hassle-free train reservations across India</p>
+  </div>
+
+  <div class="search-card">
+    <div class="search-title">
+      <span class="material-symbols-rounded">search</span>
+      Find Your Perfect Train
+    </div>
+    <form (ngSubmit)="doSearch()" #f="ngForm" novalidate>
+      <div class="search-form">
+        <div class="form-group">
+          <label>From Station</label>
+          <input type="text" [(ngModel)]="search.source" name="source" required
+            placeholder="e.g. Mumbai" #srcField="ngModel" />
+          <small class="field-error" *ngIf="srcField.invalid && srcField.touched">Required.</small>
+        </div>
+        <div class="form-group">
+          <label>To Station</label>
+          <input type="text" [(ngModel)]="search.destination" name="destination" required
+            placeholder="e.g. Delhi" #dstField="ngModel" />
+          <small class="field-error" *ngIf="dstField.invalid && dstField.touched">Required.</small>
+        </div>
+        <div class="form-group">
+          <label>Travel Date</label>
+          <input type="date" [(ngModel)]="search.date" name="date" required [min]="today" />
+        </div>
+        <button type="submit" class="btn-primary search-btn" [disabled]="loading || f.invalid">
+          <span class="material-symbols-rounded" *ngIf="!loading">search</span>
+          <span class="material-symbols-rounded spinning" *ngIf="loading">progress_activity</span>
+          {{ loading ? 'Searching...' : 'Search Trains' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="alert error" *ngIf="error">
+    <span class="material-symbols-rounded">error</span>
+    {{ error }}
+  </div>
+
+  <div *ngIf="searched">
+    <div *ngIf="results.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">search_off</span>
+      </div>
+      <p>No trains found for this route and date</p>
+      <p style="font-size: 1rem; opacity: .8;">Try a different date or check station names</p>
+    </div>
+
+    <div *ngIf="results.length > 0">
+      <div class="results-count">
+        <span class="material-symbols-rounded">train</span>
+        {{ results.length }} train{{ results.length > 1 ? 's' : '' }} available
+      </div>
+      <div class="results-grid">
+        <div class="train-card" *ngFor="let t of results">
+          <div class="train-card-header">
+            <div class="train-info">
+              <div class="train-icon">
+                <span class="material-symbols-rounded">train</span>
+              </div>
+              <div class="train-details">
+                <h3>{{ t.trainName }}</h3>
+                <span class="train-id">Train #{{ t.trainId }}</span>
+              </div>
+            </div>
+            <span class="badge badge-info">{{ t.runningDays }}</span>
+          </div>
+
+          <div class="train-route">
+            <div class="station">
+              <div class="station-label">
+                <span class="material-symbols-rounded">trip_origin</span>
+                Departure
+              </div>
+              <div class="time">{{ t.departureTime }}</div>
+              <div class="name">{{ t.source }}</div>
+            </div>
+            <div class="route-line">
+              <div class="line"></div>
+              <span class="material-symbols-rounded">arrow_forward</span>
+              <div class="line"></div>
+            </div>
+            <div class="station right">
+              <div class="station-label">
+                <span class="material-symbols-rounded">location_on</span>
+                Arrival
+              </div>
+              <div class="time">{{ t.arrivalTime }}</div>
+              <div class="name">{{ t.destination }}</div>
+            </div>
+          </div>
+
+          <div class="coach-chips">
+            <span class="chip" *ngFor="let c of t.coaches">
+              <span class="material-symbols-rounded">airline_seat_recline_normal</span>
+              {{ c.type }}
+              <small *ngIf="c.availableSeats > 0"> · {{ c.availableSeats }} seats</small>
+              <small *ngIf="c.availableSeats === 0" style="color:#ef476f"> · Full</small>
+            </span>
+          </div>
+
+          <button class="btn-primary" (click)="book(t)" style="width:100%">
+            <span class="material-symbols-rounded">confirmation_number</span>
+            Book Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

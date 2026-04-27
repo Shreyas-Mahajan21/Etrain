@@ -1,0 +1,50 @@
+<div class="login-container">
+  <!-- Left Section -->
+  <div class="login-left">
+    <h1>Welcome back</h1>
+    <p>Please enter your account details</p>
+
+    <form (ngSubmit)="submit()" #f="ngForm" novalidate>
+      <div class="login-form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="form.email" name="email" required
+          placeholder="johndoe@gmail.com" #emailField="ngModel" />
+        <small class="field-error" *ngIf="emailField.invalid && emailField.touched">Enter a valid email.</small>
+      </div>
+
+      <div class="login-form-group">
+        <label>Password</label>
+        <input type="password" [(ngModel)]="form.password" name="password" required
+          placeholder="••••••••" #pwField="ngModel" />
+        <small class="field-error" *ngIf="pwField.invalid && pwField.touched">Password is required.</small>
+      </div>
+
+      <div class="alert error" *ngIf="error">
+        <span class="material-symbols-rounded">error</span>
+        {{ error }}
+      </div>
+
+      <button type="submit" class="login-btn" [disabled]="loading">
+        <span class="material-symbols-rounded" *ngIf="!loading">login</span>
+        <span class="material-symbols-rounded spinning" *ngIf="loading">progress_activity</span>
+        {{ loading ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="login-footer">Don't have an account? <a routerLink="/register">Create Account</a></p>
+  </div>
+
+  <!-- Right Section -->
+  <div class="login-right">
+    <div class="train-image-wrapper">
+      <canvas id="metro-rail-login" class="train-svg"></canvas>
+    </div>
+    
+    <div class="login-right-content">
+      <h2>Book Your Perfect Journey</h2>
+      <p class="login-quote">
+        "Experience the easiest way to book train tickets. Fast, secure, and hassle-free reservations across India."
+      </p>
+    </div>
+  </div>
+</div>

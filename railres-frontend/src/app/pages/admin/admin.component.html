@@ -1,0 +1,508 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Admin Dashboard</h2>
+    <p>Manage trains, reservations, and system settings</p>
+  </div>
+
+  <div class="tab-bar">
+    <button [class.active]="tab==='trains'" (click)="setTab('trains')">
+      <span class="material-symbols-rounded">train</span>
+      Trains
+    </button>
+    <button [class.active]="tab==='schedule'" (click)="setTab('schedule')">
+      <span class="material-symbols-rounded">schedule</span>
+      Schedule
+    </button>
+    <button [class.active]="tab==='availability'" (click)="setTab('availability')">
+      <span class="material-symbols-rounded">event_seat</span>
+      Seat Availability
+    </button>
+    <button [class.active]="tab==='reservations'" (click)="setTab('reservations')">
+      <span class="material-symbols-rounded">confirmation_number</span>
+      Reservations
+    </button>
+    <button [class.active]="tab==='payments'" (click)="setTab('payments')">
+      <span class="material-symbols-rounded">payment</span>
+      Payments
+    </button>
+    <button [class.active]="tab==='addTrain'" (click)="setTab('addTrain')">
+      <span class="material-symbols-rounded">add_circle</span>
+      Add Train
+    </button>
+    <button [class.active]="tab==='addAdmin'" (click)="setTab('addAdmin')">
+      <span class="material-symbols-rounded">admin_panel_settings</span>
+      Add Admin
+    </button>
+  </div>
+
+  <div class="alert success" *ngIf="msg">
+    <span class="material-symbols-rounded">check_circle</span>
+    {{ msg }}
+  </div>
+  <div class="alert error" *ngIf="error">
+    <span class="material-symbols-rounded">error</span>
+    {{ error }}
+  </div>
+  
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    Loading...
+  </div>
+
+  <!-- Trains Tab -->
+  <div *ngIf="tab === 'trains' && !loading">
+    <div *ngIf="trains.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">train</span>
+      </div>
+      <p>No trains found</p>
+      <button class="btn-primary" (click)="setTab('addTrain')" style="margin-top: 20px;">
+        <span class="material-symbols-rounded">add</span>
+        Add First Train
+      </button>
+    </div>
+    <div class="admin-table-wrap" *ngIf="trains.length > 0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Route</th>
+            <th>Timing</th>
+            <th>Days</th>
+            <th>Coaches</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of trains">
+            <td><strong>#{{ t.trainId }}</strong></td>
+            <td>{{ t.trainName }}</td>
+            <td>{{ t.source }} → {{ t.destination }}</td>
+            <td>{{ t.departureTime }} - {{ t.arrivalTime }}</td>
+            <td><span class="badge badge-info">{{ t.runningDays }}</span></td>
+            <td>
+              <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                <span class="chip" *ngFor="let c of t.coaches">{{ c.type }}</span>
+              </div>
+            </td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;" (click)="editTrain(t)">
+                  <span class="material-symbols-rounded" style="font-size: 18px;">edit</span>
+                  Edit
+                </button>
+                <button class="btn-danger sm" (click)="deleteTrain(t.trainId)">
+                  <span class="material-symbols-rounded" style="font-size: 18px;">delete</span>
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Schedule Tab -->
+  <div *ngIf="tab === 'schedule' && !loading">
+    <div class="form-section" style="margin-bottom: 30px;">
+      <h3>Filter Schedule</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="required">Date</label>
+          <input type="date" [(ngModel)]="scheduleDate" name="scheduleDate" />
+        </div>
+        <div class="form-group">
+          <label>Station (Optional)</label>
+          <input type="text" [(ngModel)]="scheduleStation" name="scheduleStation" placeholder="e.g. Mumbai" />
+        </div>
+        <button class="btn-primary" (click)="loadSchedule()" style="align-self: flex-end;">
+          <span class="material-symbols-rounded">search</span>
+          Load Schedule
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="scheduleData.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">event_busy</span>
+      </div>
+      <p>No trains scheduled for this date/station</p>
+    </div>
+
+    <div class="results-grid" *ngIf="scheduleData.length > 0">
+      <div class="train-card" *ngFor="let t of scheduleData">
+        <div class="train-card-header">
+          <div class="train-info">
+            <div class="train-icon">
+              <span class="material-symbols-rounded">train</span>
+            </div>
+            <div class="train-details">
+              <h3>{{ t.trainName }}</h3>
+              <span class="train-id">Train #{{ t.trainId }}</span>
+            </div>
+          </div>
+          <span class="badge badge-info">{{ t.runningDays }}</span>
+        </div>
+        <div class="train-route">
+          <div class="station">
+            <div class="station-label">
+              <span class="material-symbols-rounded">trip_origin</span>
+              Departure
+            </div>
+            <div class="time">{{ t.departureTime }}</div>
+            <div class="name">{{ t.source }}</div>
+          </div>
+          <div class="route-line">
+            <div class="line"></div>
+            <span class="material-symbols-rounded">arrow_forward</span>
+            <div class="line"></div>
+          </div>
+          <div class="station right">
+            <div class="station-label">
+              <span class="material-symbols-rounded">location_on</span>
+              Arrival
+            </div>
+            <div class="time">{{ t.arrivalTime }}</div>
+            <div class="name">{{ t.destination }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seat Availability Tab -->
+  <div *ngIf="tab === 'availability' && !loading">
+    <div class="form-section" style="margin-bottom: 30px;">
+      <h3>Seat Availability for Today</h3>
+      <p style="color: var(--text-light); margin-bottom: 15px;">Date: {{ availabilityDate | date:'mediumDate' }}</p>
+    </div>
+
+    <div *ngIf="availabilityData.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">event_seat</span>
+      </div>
+      <p>No trains available</p>
+    </div>
+
+    <div *ngIf="availabilityData.length > 0">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Train ID</th>
+              <th>Train Name</th>
+              <th>Route</th>
+              <th>Coach Type</th>
+              <th>Total Seats</th>
+              <th>Booked Seats</th>
+              <th>Available Seats</th>
+              <th>Availability %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let train of availabilityData; let trainIdx = index">
+              <ng-container *ngFor="let coach of train.coaches; let coachIdx = index">
+                <tr *ngIf="coachIdx === 0">
+                  <td [attr.rowspan]="train.coaches.length"><strong>#{{ train.trainId }}</strong></td>
+                  <td [attr.rowspan]="train.coaches.length">{{ train.trainName }}</td>
+                  <td [attr.rowspan]="train.coaches.length">{{ train.source }} → {{ train.destination }}</td>
+                  <td><span class="badge badge-info">{{ coach.type }}</span></td>
+                  <td>{{ coach.totalSeats }}</td>
+                  <td>{{ coach.bookedSeats }}</td>
+                  <td><strong>{{ coach.availableSeats }}</strong></td>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <div style="width: 60px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: {{ (coach.availableSeats / coach.totalSeats) * 100 }}%; height: 100%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                      </div>
+                      <span style="font-weight: 600; color: #059669;">{{ ((coach.availableSeats / coach.totalSeats) * 100) | number:'1.0-0' }}%</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="coachIdx > 0">
+                  <td><span class="badge badge-info">{{ coach.type }}</span></td>
+                  <td>{{ coach.totalSeats }}</td>
+                  <td>{{ coach.bookedSeats }}</td>
+                  <td><strong>{{ coach.availableSeats }}</strong></td>
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <div style="width: 60px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: {{ (coach.availableSeats / coach.totalSeats) * 100 }}%; height: 100%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                      </div>
+                      <span style="font-weight: 600; color: #059669;">{{ ((coach.availableSeats / coach.totalSeats) * 100) | number:'1.0-0' }}%</span>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservations Tab -->
+  <div *ngIf="tab === 'reservations' && !loading">
+    <div *ngIf="reservations.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">confirmation_number</span>
+      </div>
+      <p>No reservations found</p>
+    </div>
+    <div class="admin-table-wrap" *ngIf="reservations.length > 0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>PNR</th>
+            <th>Status</th>
+            <th>Travel Date</th>
+            <th>Amount</th>
+            <th>Passengers</th>
+            <th>Payment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of reservations">
+            <td><strong>{{ r.pnr }}</strong></td>
+            <td><span class="badge" [ngClass]="statusClass(r.status)">{{ r.status }}</span></td>
+            <td>{{ r.travelDate | date:'mediumDate' }}</td>
+            <td>₹{{ r.totalAmount }}</td>
+            <td>{{ r.passengers.length }}</td>
+            <td>
+              <span class="badge badge-confirmed" *ngIf="r.payment">{{ r.payment.status }}</span>
+              <span *ngIf="!r.payment">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Payments Tab -->
+  <div *ngIf="tab === 'payments' && !loading">
+    <div *ngIf="payments.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <span class="material-symbols-rounded">payment</span>
+      </div>
+      <p>No payments found</p>
+    </div>
+    <div class="admin-table-wrap" *ngIf="payments.length > 0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Payment ID</th>
+            <th>Reservation ID</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of payments">
+            <td><strong>#{{ p.paymentId }}</strong></td>
+            <td>{{ p.reservationId }}</td>
+            <td>₹{{ p.amount }}</td>
+            <td><span class="badge badge-confirmed">{{ p.status }}</span></td>
+            <td>{{ p.paymentDate | date:'short' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Train Tab -->
+  <div *ngIf="tab === 'addTrain'">
+    <div class="admin-form">
+      <h3>{{ selectedTrainId ? 'Edit Train #' + selectedTrainId : 'Add New Train' }}</h3>
+      
+      <!-- Step 1: Basic Train Info -->
+      <form (ngSubmit)="selectedTrainId ? updateTrain() : submitTrain()" #f="ngForm">
+        <h4 style="margin-bottom: 20px; color: var(--primary); font-size: 1.1rem;">Step 1: Basic Information</h4>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required">Train Name</label>
+            <input type="text" [(ngModel)]="newTrain.trainName" name="trainName" required placeholder="e.g. Rajdhani Express" />
+          </div>
+          <div class="form-group">
+            <label class="required">Source Station</label>
+            <input type="text" [(ngModel)]="newTrain.source" name="source" required placeholder="e.g. Mumbai" />
+          </div>
+          <div class="form-group">
+            <label class="required">Destination Station</label>
+            <input type="text" [(ngModel)]="newTrain.destination" name="destination" required placeholder="e.g. Delhi" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required">Departure Time</label>
+            <input type="time" [(ngModel)]="newTrain.departureTime" name="departureTime" required />
+          </div>
+          <div class="form-group">
+            <label class="required">Arrival Time</label>
+            <input type="time" [(ngModel)]="newTrain.arrivalTime" name="arrivalTime" required />
+          </div>
+          <div class="form-group">
+            <label class="required">Running Days</label>
+            <input type="text" [(ngModel)]="newTrain.runningDays" name="runningDays" placeholder="Daily or Mon,Wed,Fri" required />
+          </div>
+          <div class="form-group">
+            <label class="required">Base Fare per KM (₹)</label>
+            <input type="number" [(ngModel)]="newTrain.baseFarePerKm" name="baseFarePerKm" required min="0.01" step="0.01" />
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+          <button type="submit" class="btn-primary" [disabled]="f.invalid || loading">
+            <span class="material-symbols-rounded">{{ selectedTrainId ? 'save' : 'add' }}</span>
+            {{ loading ? 'Saving...' : (selectedTrainId ? 'Update Train' : 'Create Train') }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="cancelEdit()" *ngIf="selectedTrainId">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Step 2: Routes Section (Shows after train is created) -->
+    <div class="admin-form" *ngIf="selectedTrainId && routes.length > 0" style="margin-top: 30px;">
+      <h4 style="margin-bottom: 20px; color: var(--primary); font-size: 1.1rem;">Step 2: Add Routes & Stops</h4>
+      <p style="color: var(--text-light); margin-bottom: 20px;">Add intermediate stations between {{ newTrain.source }} and {{ newTrain.destination }}</p>
+      
+      <div class="section-header">
+        <h3>Route Stops</h3>
+        <button type="button" class="btn-add" (click)="addRoute()">
+          <span class="material-symbols-rounded">add</span>
+          Add Stop
+        </button>
+      </div>
+
+      <div *ngFor="let route of routes; let i = index" style="margin-bottom: 20px; padding: 20px; background: var(--light); border-radius: 12px; display: flex; gap: 15px; align-items: flex-end;">
+        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;">
+          {{ i + 1 }}
+        </div>
+        <div class="form-row" style="flex: 1;">
+          <div class="form-group">
+            <label class="required">Station Name</label>
+            <input type="text" [(ngModel)]="route.stationName" [name]="'station'+i" required placeholder="Station name" />
+          </div>
+          <div class="form-group">
+            <label class="required">Arrival Time</label>
+            <input type="time" [(ngModel)]="route.arrivalTime" [name]="'arrival'+i" required />
+          </div>
+          <div class="form-group">
+            <label class="required">Departure Time</label>
+            <input type="time" [(ngModel)]="route.departureTime" [name]="'departure'+i" required />
+          </div>
+        </div>
+        <button type="button" class="btn-remove" (click)="removeRoute(i)" *ngIf="routes.length > 2">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary" (click)="submitRoutes()" [disabled]="savingRoutes">
+          <span class="material-symbols-rounded" *ngIf="!savingRoutes">save</span>
+          <span class="material-symbols-rounded spinning" *ngIf="savingRoutes">progress_activity</span>
+          {{ savingRoutes ? 'Saving...' : (routesSaved ? 'Update Routes' : 'Save Routes') }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="routesSaved = false" *ngIf="routesSaved" style="padding: 12px 20px;">
+          <span class="material-symbols-rounded">edit</span>
+          Edit Again
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Coaches Section (Shows after routes are saved) -->
+    <div class="admin-form" *ngIf="selectedTrainId && coaches.length > 0" style="margin-top: 30px;">
+      <h4 style="margin-bottom: 20px; color: var(--primary); font-size: 1.1rem;">Step 3: Add Coaches & Classes</h4>
+      <p style="color: var(--text-light); margin-bottom: 20px;">Define the coach types and seating capacity for this train</p>
+      
+      <div class="section-header">
+        <h3>Coach Configuration</h3>
+        <button type="button" class="btn-add" (click)="addCoach()">
+          <span class="material-symbols-rounded">add</span>
+          Add Coach
+        </button>
+      </div>
+
+      <div *ngFor="let coach of coaches; let i = index" style="margin-bottom: 20px; padding: 20px; background: var(--light); border-radius: 12px; display: flex; gap: 15px; align-items: flex-end;">
+        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;">
+          {{ i + 1 }}
+        </div>
+        <div class="form-row" style="flex: 1;">
+          <div class="form-group">
+            <label class="required">Coach Type</label>
+            <select [(ngModel)]="coach.coachType" [name]="'coachType'+i" required>
+              <option value="">Select Type</option>
+              <option value="AC">AC First Class</option>
+              <option value="2A">AC 2 Tier</option>
+              <option value="3A">AC 3 Tier</option>
+              <option value="Sleeper">Sleeper</option>
+              <option value="General">General</option>
+              <option value="CC">Chair Car</option>
+              <option value="EC">Executive Chair Car</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">Seat Count</label>
+            <input type="number" [(ngModel)]="coach.seatCount" [name]="'seatCount'+i" required min="1" />
+          </div>
+          <div class="form-group">
+            <label class="required">Price Multiplier</label>
+            <input type="number" [(ngModel)]="coach.priceMultiplier" [name]="'multiplier'+i" required min="0.1" step="0.1" />
+          </div>
+        </div>
+        <button type="button" class="btn-remove" (click)="removeCoach(i)" *ngIf="coaches.length > 1">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary" (click)="submitCoaches()" [disabled]="savingCoaches">
+          <span class="material-symbols-rounded" *ngIf="!savingCoaches">save</span>
+          <span class="material-symbols-rounded spinning" *ngIf="savingCoaches">progress_activity</span>
+          {{ savingCoaches ? 'Saving...' : (coachesSaved ? 'Update Coaches' : 'Save Coaches & Complete') }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="coachesSaved = false" *ngIf="coachesSaved" style="padding: 12px 20px;">
+          <span class="material-symbols-rounded">edit</span>
+          Edit Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Admin Tab -->
+  <div *ngIf="tab === 'addAdmin'">
+    <form (ngSubmit)="submitAdmin()" #af="ngForm" class="admin-form">
+      <h3>Register New Admin</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="required">Full Name</label>
+          <input type="text" [(ngModel)]="newAdmin.name" name="name" required placeholder="Admin name" />
+        </div>
+        <div class="form-group">
+          <label class="required">Email Address</label>
+          <input type="email" [(ngModel)]="newAdmin.email" name="email" required placeholder="admin@example.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="required">Password</label>
+          <input type="password" [(ngModel)]="newAdmin.password" name="password" required placeholder="Min 8 characters" />
+        </div>
+        <div class="form-group">
+          <label class="required">Confirm Password</label>
+          <input type="password" [(ngModel)]="newAdmin.confirmPassword" name="confirmPassword" required placeholder="Re-enter password" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="af.invalid">
+        <span class="material-symbols-rounded">person_add</span>
+        Register Admin
+      </button>
+    </form>
+  </div>
+</div>
